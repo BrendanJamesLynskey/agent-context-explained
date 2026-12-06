@@ -29,9 +29,9 @@ The vectors are real model outputs (all-MiniLM-L6-v2, revision `1110a24`, ONNX R
 
 <Layer kind="maths">
 
-With $\mathbf{q}, \mathbf{d} \in \mathbb{Z}^{384}$ (each component in $[-127, 127]$), $\mathbf{q}\cdot\mathbf{d}$, $\lVert\mathbf{q}\rVert^2$ and $\lVert\mathbf{d}\rVert^2$ are exact integers below $2^{23}$, and their product below $2^{53}$, so the cosine is one correctly rounded square root and one division: the Python reference and this page agree to the last bit.
+With the query vector $\mathbf{q}$ and a chunk vector $\mathbf{d}$, both in $\mathbb{Z}^{384}$ (384 integer components) (each component in $[-127, 127]$), $\mathbf{q}\cdot\mathbf{d}$, $\lVert\mathbf{q}\rVert^2$ and $\lVert\mathbf{d}\rVert^2$ are exact integers below $2^{23}$, and their product below $2^{53}$, so the cosine is one correctly rounded square root and one division: the Python reference and this page agree to the last bit.
 
-Scaling a vector does not change its cosine with anything, so each vector gets its own scale ($127/\max_i |x_i|$). Rounding adds an error of at most half a step per component; with 384 components the errors mostly cancel in the dot product, which is why int8 matches float32. The int4 vectors are $\operatorname{sign}(q)\,\lfloor (14|q| + 127)/254 \rfloor$, rounding $7|q|/127$ half up. The binary similarity $(d - 2h)/d$, with $h$ the Hamming distance, is the cosine of the two sign vectors; it throws away every magnitude.
+Scaling a vector does not change its cosine with anything, so each vector $\mathbf{x}$ gets its own scale ($127/\max_i |x_i|$, with $x_i$ its components). Rounding adds an error of at most half a step per component; with 384 components the errors mostly cancel in the dot product, which is why int8 matches float32. The int4 vectors are, for each component $q$, $\operatorname{sign}(q)\,\lfloor (14|q| + 127)/254 \rfloor$, rounding $7|q|/127$ half up. The binary similarity $(d - 2h)/d$, with $d = 384$ the number of components (not the vector $\mathbf{d}$) and $h$ the Hamming distance (the number of signs that differ), is the cosine of the two sign vectors; it throws away every magnitude.
 
 </Layer>
 

@@ -37,9 +37,9 @@ The budgets (1,000 to 3,000 tokens) are **scaled down** so that a twelve-questio
 
 <span id="cx-window-maths" />
 
-Let $W_t$ be the window at call $t$ and $T$ the number of calls. The input cost is $C_{\text{in}} = \sum_{t=1}^{T} |W_t|$. With no budget, $|W_t|$ grows by each read's length $\ell_t$, so the cost grows with the square of the number of reads: $C_{\text{in}} \approx \sum_t (|W_0| + \sum_{s<t} \ell_s)$.
+Let $W_t$ be the window at call $t$ ($|W_t|$ its size in tokens, $|W_0|$ the starting window of system prompt and task), $T$ the number of calls and $B$ the window budget in tokens. The input cost is $C_{\text{in}} = \sum_{t=1}^{T} |W_t|$. With no budget, $|W_t|$ grows by each read's length $\ell_t$, so the cost grows with the square of the number of reads: $C_{\text{in}} \approx \sum_t (|W_0| + \sum_{s<t} \ell_s)$.
 
-Truncation caps $|W_t| \le B$ and so caps the cost at $T B$, but a fact survives only while its read is among the most recent $\approx (B - |W_0|)/\bar\ell$ reads. Compaction replaces $k$ reads of total length $\sum \ell$ by a summary of length $|S| \ll \sum \ell$, at the price of one more call (here <V of="window.runs.compact-1500.calls" fmt="int" /> calls against <V of="window.runs.truncate-1500.calls" fmt="int" />). Re-retrieval keeps $|W_t| \le B$ but adds calls, each of cost up to $B$: it buys recall with $T$.
+Truncation caps $|W_t| \le B$ and so caps the cost at $T B$, but a fact survives only while its read is among the most recent $\approx (B - |W_0|)/\bar\ell$ reads ($\bar\ell$ is the mean read length). Compaction replaces $k$ reads of total length $\sum \ell$ by a summary $S$ of length $|S| \ll \sum \ell$, at the price of one more call (here <V of="window.runs.compact-1500.calls" fmt="int" /> calls against <V of="window.runs.truncate-1500.calls" fmt="int" />). Re-retrieval keeps $|W_t| \le B$ but adds calls, each of cost up to $B$: it buys recall with $T$.
 
 </Layer>
 
