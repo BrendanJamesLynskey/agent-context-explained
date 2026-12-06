@@ -101,8 +101,8 @@ sc = store.map((_, i) => rec[i]! + imp[i]! + rn[i]!);
   choices={["The transcript", "The scratchpad", "Episodic", "Semantic"]}
   answer={0}
   q="Which memory reads the most tokens over the probes?"
-  href="#cx-scatter"
-  more="All the memories on one chart"
+  href="#cx-memory"
+  more="Five memories"
 >
   The transcript, <V of="memory.runs.transcript.read_tokens" fmt="int" />: it
   recalls everything, but every call carries the whole history, and the cost
