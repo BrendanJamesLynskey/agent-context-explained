@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { AnimationPanel } from "@/components/anim/AnimationPanel";
 import { useStepper } from "@/components/anim/useStepper";
+import { ColourKey } from "@/components/ui/ColourKey";
 import { Choice, Slider, Stat } from "@/components/ui/Controls";
 import { useSvgFont } from "@/components/viz/useSvgFont";
 import type { Obj } from "@/lib/engine";
@@ -193,6 +194,33 @@ function Bm25({
       )}
     </svg>
   );
+  const articles = new Map<number, string>();
+  for (const c of Object.values(chunks))
+    if (!articles.has(c.article as number))
+      articles.set(c.article as number, String(c.title ?? ""));
+  const barsKey = (
+    <ColourKey
+      items={[
+        ...[...articles.entries()]
+          .sort((a, b) => a[0] - b[0])
+          .map(([a, t]) => ({
+            label: `from “${clip(t, 28)}”`,
+            colour: ARTICLE_COLOUR[a]!,
+            outline: true,
+          })),
+        {
+          label: "✓ holds the answer (outlined)",
+          colour: RELEVANT,
+          mark: "line",
+        },
+        {
+          label: "Top score so far (outlined)",
+          colour: STATE_COLOUR.active,
+          mark: "line",
+        },
+      ]}
+    />
+  );
 
   const curve = (
     pts: number[][],
@@ -293,7 +321,10 @@ function Bm25({
         Query: <span className="font-medium">{query}</span>
       </p>
       <div className="grid min-w-0 gap-3 md:grid-cols-[3fr_2fr]">
-        <div className="min-w-0">{bars}</div>
+        <div className="min-w-0">
+          {bars}
+          {barsKey}
+        </div>
         <div className="grid min-w-0 grid-cols-2 gap-2 md:grid-cols-1">
           {curve(tf, 10, k1 + 1, "tf saturation", "tf →", "tf")}
           {curve(
