@@ -31,9 +31,9 @@ The boundaries are exact and reproducible: the Python reference and this page cu
 
 <Layer kind="maths">
 
-Let a document be a sequence of pieces with token counts $t_j$. A fixed chunker with size $S$ and overlap $O$ emits chunks $[a, b)$ with $\sum_{a \le j < b} t_j \le S$ (a single piece larger than $S$ is a chunk of its own) and starts the next chunk at the smallest $a' > a$ with $\sum_{a' \le j < b} t_j \le O$.
+Let a document be a sequence of pieces with token counts $t_j$. A fixed chunker with size $S$ and overlap $O$ (both in tokens) emits chunks $[a, b)$ with $\sum_{a \le j < b} t_j \le S$ (a single piece larger than $S$ is a chunk of its own) and starts the next chunk at the smallest $a' > a$ with $\sum_{a' \le j < b} t_j \le O$.
 
-An answer of length $\ell$ placed uniformly at random is cut by a fixed chunk boundary with probability about $(\ell - 1)/\bar c$, for chunk length $\bar c$ in the same units: longer chunks cut fewer answers, overlap of at least $\ell$ cuts none. The semantic chunker's threshold is the nearest-rank percentile $\theta_p = s_{(\lfloor (n - 1) p / 100 \rfloor)}$ of the article's $n$ neighbouring-sentence similarities sorted ascending, computed from the int8 sentence vectors, so the breaks too are bit-identical in both languages.
+An answer of length $\ell$ placed uniformly at random is cut by a fixed chunk boundary with probability about $(\ell - 1)/\bar c$, for chunk length $\bar c$ in the same units: longer chunks cut fewer answers, overlap of at least $\ell$ cuts none. The semantic chunker's threshold is the nearest-rank percentile $\theta_p = s_{(\lfloor (n - 1) p / 100 \rfloor)}$ (with $p$ the percentile, here 25, and $s_{(k)}$ the entry at position $k$ of the sorted list) of the article's $n$ neighbouring-sentence similarities sorted ascending, computed from the int8 sentence vectors, so the breaks too are bit-identical in both languages.
 
 </Layer>
 

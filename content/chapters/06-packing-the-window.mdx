@@ -7,7 +7,7 @@
 
 <Layer kind="concept">
 
-Retrieval hands the agent a ranked list; the window takes only so many tokens. **Packing** decides which chunks go in and in what order. The animation takes one question's <V of="packing.eval.candidates" fmt="int" /> reranked candidates ([chapter 4](/learn/04-hybrid-and-reranking)), each with a **weight** (its token count) and a **value** (the gain nDCG gives its rank, $1/\log_2(i+1)$: 1 for the top chunk, 0.63 for the second, falling slowly), and fills a budget $B$ three ways:
+Retrieval hands the agent a ranked list; the window takes only so many tokens. **Packing** decides which chunks go in and in what order. The animation takes one question's <V of="packing.eval.candidates" fmt="int" /> reranked candidates ([chapter 4](/learn/04-hybrid-and-reranking)), each with a **weight** (its token count) and a **value** (the gain nDCG gives its rank, $1/\log_2(i+1)$: 1 for the top chunk, 0.63 for the second, falling slowly), and fills a budget of $B$ tokens three ways ($i$ is a candidate's rank):
 
 - **Top**: take chunks in reranked order and skip any that no longer fits. This is what most pipelines do.
 - **Density**: the same, but in order of value per token, the textbook greedy approximation to the knapsack. Short, middling chunks jump the queue.
@@ -19,7 +19,7 @@ Measured over all 200 questions at $B = 512$ tokens, the answer is in the window
 
 <span id="cx-position" />
 
-**Where to put it.** Liu et al. measured that models use information at the start or the end of a long input better than in the middle ([_Lost in the Middle_, arXiv:2307.03172](https://arxiv.org/abs/2307.03172)): accuracy against position is U-shaped. The engine models that as two parabolas, $p = $ <V of="packing.position.start" fmt="num" /> at the start, <V of="packing.position.middle" fmt="num" /> at the trough, <V of="packing.position.end" fmt="num" /> at the end (illustrative numbers, not the paper's), and lays the packed set out four ways. At 1,024 tokens with the top packer, the mean $p$ at the answer is <V of="packing.eval.results.1024.top.ends" fmt="f3" /> with **ends** (best chunk first, second best last, weakest in the middle), <V of="packing.eval.results.1024.top.best-first" fmt="f3" /> best-first, <V of="packing.eval.results.1024.top.best-last" fmt="f3" /> best-last and <V of="packing.eval.results.1024.top.middle" fmt="f3" /> with the best chunk buried in the middle. With one chunk there is no "where": at 256 tokens every placement is the same.
+**Where to put it.** Liu et al. measured that models use information at the start or the end of a long input better than in the middle ([_Lost in the Middle_, arXiv:2307.03172](https://arxiv.org/abs/2307.03172)): accuracy against position is U-shaped. The engine models that as two parabolas for $p$, the chance that a fact at that position is used: $p = $ <V of="packing.position.start" fmt="num" /> at the start, <V of="packing.position.middle" fmt="num" /> at the trough, <V of="packing.position.end" fmt="num" /> at the end (illustrative numbers, not the paper's), and lays the packed set out four ways. At 1,024 tokens with the top packer, the mean $p$ at the answer is <V of="packing.eval.results.1024.top.ends" fmt="f3" /> with **ends** (best chunk first, second best last, weakest in the middle), <V of="packing.eval.results.1024.top.best-first" fmt="f3" /> best-first, <V of="packing.eval.results.1024.top.best-last" fmt="f3" /> best-last and <V of="packing.eval.results.1024.top.middle" fmt="f3" /> with the best chunk buried in the middle. With one chunk there is no "where": at 256 tokens every placement is the same.
 
 </Layer>
 
@@ -31,10 +31,10 @@ The **position curve's parameters are illustrative**: shaped like the U that Liu
 
 <Layer kind="maths">
 
-With $n$ candidates of integer weights $w_i$ and values $v_i$, the dynamic programme fills a table $\text{best}[i][c]$, the most value from the first $i$ candidates within $c$ tokens:
+With $n$ candidates of integer weights $w_i$ (tokens) and values $v_i$, the dynamic programme fills a table $\text{best}[i][c]$, the most value from the first $i$ candidates within $c$ tokens:
 $\text{best}[i][c] = \max\big(\text{best}[i-1][c],\ \text{best}[i-1][c - w_i] + v_i\big)$, in $O(nB)$ time: here $20 \times 1{,}025$ cells for $B = 1{,}024$. Walking back from $\text{best}[n][B]$ recovers the set. The density greedy has no such guarantee: one long, valuable chunk can lose to several short ones that fill the budget badly.
 
-Placement is a separate choice. If the answer chunk occupies tokens $[a, a + w)$ of a packed context of $T$ tokens, its position is $x = (a + w/2)/T$, and the chance it is used is $p(x)$. "Ends" puts the highest-value chunks at the smallest and largest $x$, where $p$ is highest.
+Placement is a separate choice. If the answer chunk occupies tokens $[a, a + w)$ of a packed context of $T$ tokens, its relative position (0 at the start, 1 at the end) is $x = (a + w/2)/T$, and the chance it is used is $p(x)$. "Ends" puts the highest-value chunks at the smallest and largest $x$, where $p$ is highest.
 
 </Layer>
 
